@@ -600,7 +600,18 @@ class HomeView extends StatelessWidget {
       return;
     }
     switch (access.reason) {
+      case 'handled':
+        return;
       case 'login':
+        final store = GetStore.getInstance();
+        store.checkLoginStatus();
+        if (store.isLogin) {
+          // 本地仍有登录态但后端判定未登录：token 已失效，清会话并回到登录页
+          store.cleanUser();
+          BXLoading.showToast('登录已失效，请重新登录');
+          ApiSessionHandler.goLogin();
+          return;
+        }
         Get.dialog<void>(
           ReviewApprovedDialog(
             title: '请先登录',
@@ -690,6 +701,10 @@ class HomeView extends StatelessWidget {
         data: {'old_password': oldPassword, 'new_password': newPassword},
       );
       final body = response.data;
+      // token 失效：清会话并回到登录页；错误文案仍交给弹窗显示
+      if (ApiSessionHandler.handleGlobalBody(body, showError: false)) {
+        return '登录已失效，请重新登录';
+      }
       if (body is Map && body['code'].toString() == '0') {
         await LoginController.updateSavedPassword(newPassword);
         BXLoading.showToast('密码已修改');

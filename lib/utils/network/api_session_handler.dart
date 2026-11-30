@@ -21,6 +21,16 @@ abstract final class ApiSessionHandler {
     }
   }
 
+  /// 直接使用 DioManager 的调用方在拿到响应体后调用：命中全局码
+  /// （未登录/token 失效、无权限、订阅到期）时走统一处理，返回 true 表示已处理。
+  static bool handleGlobalBody(dynamic body, {bool showError = true}) {
+    if (body is! Map) return false;
+    final code = int.tryParse(body['code'].toString());
+    if (code == null || !ApiCodePolicy.isGlobal(code)) return false;
+    handleGlobal(code, body['msg']?.toString() ?? '', showError: showError);
+    return true;
+  }
+
   static void handleGlobal(int code, String msg, {required bool showError, bool isAuthApi = false}) {
     switch (code) {
       case ApiCode.jsqExpired:

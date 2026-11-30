@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:ycd/utils/network/api.dart';
+import 'package:ycd/utils/network/api_session_handler.dart';
 import 'package:ycd/utils/network/dio_manager.dart';
 import 'package:ycd/utils/storage_util.dart';
 
@@ -17,7 +18,8 @@ class HomeToolConfig {
   Map<String, dynamic> toJson() => {'key': key};
 }
 
-/// 点击工具时后端返回的准入结果；reason：login=需登录，pro=需专业版，unavailable=未开放
+/// 点击工具时后端返回的准入结果；reason：login=需登录，pro=需专业版，unavailable=未开放，
+/// handled=全局错误码（如 token 失效）已统一处理，调用方无需再提示
 class HomeToolAccess {
   const HomeToolAccess({
     required this.allowed,
@@ -92,6 +94,10 @@ class HomeToolsController extends GetxController {
           await DioManager.getInstance().get(Api.homeToolAccess(key));
       final body = response.data;
       if (body is! Map) return null;
+      // token 失效等全局错误码：统一清会话并跳转登录，调用方不再提示
+      if (ApiSessionHandler.handleGlobalBody(body)) {
+        return const HomeToolAccess(allowed: false, reason: 'handled');
+      }
       if (body['code'].toString() != '0') {
         return HomeToolAccess(
           allowed: false,
