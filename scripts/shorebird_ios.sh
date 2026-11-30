@@ -62,8 +62,10 @@ if [ "$MODE" = "release" ]; then
     --export-options-plist="$EXPORT_PLIST" \
     ${EXTRA[@]+"${EXTRA[@]}"}
 else
+  # 补丁只取编译出的 Dart 代码，不需要签名。不签名可以在发布证书过期时照常发补丁。
   "$SHOREBIRD" patch ios \
     --release-version=latest \
+    --no-codesign \
     --export-options-plist="$EXPORT_PLIST" \
     ${EXTRA[@]+"${EXTRA[@]}"}
 fi
