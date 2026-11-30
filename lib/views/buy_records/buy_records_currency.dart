@@ -57,7 +57,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: '100.NDX',
     exchangeName: '东方财富',
     color: Colors.purple,
-    baseAmount: 100,
+    baseAmount: 200,
   ),
   BuyRecordsCurrency(
     id: 'btc',
@@ -66,7 +66,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'BTCUSDT',
     exchangeName: 'Binance',
     color: Colors.orange,
-    baseAmount: 1000,
+    baseAmount: 1200,
   ),
   BuyRecordsCurrency(
     id: 'eth',
@@ -75,7 +75,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'ETHUSDT',
     exchangeName: 'Binance',
     color: Colors.blue,
-    baseAmount: 500,
+    baseAmount: 200,
   ),
   BuyRecordsCurrency(
     id: 'trx',
@@ -84,7 +84,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'TRXUSDT',
     exchangeName: 'Binance',
     color: Colors.red,
-    baseAmount: 100,
+    baseAmount: 50,
     priceDecimals: 4,
     maDecimals: 4,
     costDecimals: 5,
@@ -96,7 +96,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'SOLUSDT',
     exchangeName: 'Binance',
     color: Color(0xFF9945FF),
-    baseAmount: 100,
+    baseAmount: 50,
   ),
   BuyRecordsCurrency(
     id: 'bnb',
@@ -105,7 +105,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'BNBUSDT',
     exchangeName: 'Binance',
     color: Colors.yellow,
-    baseAmount: 300,
+    baseAmount: 200,
   ),
   BuyRecordsCurrency(
     id: 'xaut',
@@ -123,7 +123,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'OKB-USDT',
     exchangeName: 'OKX',
     color: Colors.blueGrey,
-    baseAmount: 100,
+    baseAmount: 50,
   ),
   BuyRecordsCurrency(
     id: 'link',
@@ -132,7 +132,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'LINKUSDT',
     exchangeName: 'Binance',
     color: Colors.cyan,
-    baseAmount: 200,
+    baseAmount: 50,
   ),
   BuyRecordsCurrency(
     id: 'crclon',
@@ -141,7 +141,7 @@ const List<BuyRecordsCurrency> buyRecordsCurrencies = [
     marketSymbol: 'CRCLON_USDT',
     exchangeName: 'Gate',
     color: Colors.teal,
-    baseAmount: 100,
+    baseAmount: 50,
   ),
   BuyRecordsCurrency(
     id: 'ada',
