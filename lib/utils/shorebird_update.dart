@@ -99,24 +99,26 @@ abstract final class ShorebirdUpdate {
       return _showRestartDialog();
     }
 
-    final requiresManualRestart = Platform.isIOS;
+    // iOS 无法自动重新启动应用，这里仅在测试环境使用：下载完成后退出 App，
+    // 由用户重新打开以加载补丁。不适用于 App Store 上架包。
+    if (Platform.isIOS) {
+      BXLoading.showToast('更新已下载完成，应用即将退出，请重新打开');
+      await Future<void>.delayed(const Duration(seconds: 2));
+      exit(0);
+    }
+
     await Get.dialog<void>(
       AlertDialog(
         title: const Text('发现新版本'),
-        content: Text(
-          requiresManualRestart
-              ? '更新已下载完成。受 iOS 系统限制，应用不能自动重启。'
-                  '请从应用切换器中彻底关闭本应用，再手动重新打开。'
-              : '更新已下载完成，需要重启后才会生效。',
-        ),
+        content: const Text('更新已下载完成，需要重启后才会生效。'),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
             child: const Text('稍后'),
           ),
-          TextButton(
-            onPressed: requiresManualRestart ? () => Get.back() : _restart,
-            child: Text(requiresManualRestart ? '请手动重新打开' : '立即重启'),
+          const TextButton(
+            onPressed: _restart,
+            child: Text('立即重启'),
           ),
         ],
       ),
@@ -125,7 +127,6 @@ abstract final class ShorebirdUpdate {
   }
 
   static Future<void> _restart() async {
-    // iOS 不允许应用程序化退出或自启动；对话框只提供手动重启指引。
     if (Platform.isMacOS || Platform.isAndroid) {
       try {
         await _restartChannel.invokeMethod<void>('restart');
