@@ -246,6 +246,12 @@ class JiShuQiView extends GetView<JiShuQiController> {
 
   double get _topBarLeftInset => !kIsWeb && Platform.isMacOS ? _macWindowButtonsInset : _contentLeftInset;
 
+  /// 电脑端把下注输入放到列表最后一行；手机仍固定在屏幕底部。
+  bool get _isComputer {
+    if (kIsWeb) return false;
+    return Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+  }
+
   /// 今日目标/进度条区域与右侧主题/锁/编辑图标间距
   static const double _topBarTrailingIconsGap = 8;
 
@@ -385,9 +391,16 @@ class JiShuQiView extends GetView<JiShuQiController> {
                                                       child: ColoredBox(
                                                         color: controller.state.currentListViewColor,
                                                         child: controller.state.betRecordList.isEmpty
-                                                            ? JiShuQiBettingListEmptyState(
-                                                                isInitialDataLoading:
-                                                                    controller.state.isInitialDataLoading,
+                                                            ? Column(
+                                                                children: [
+                                                                  Expanded(
+                                                                    child: JiShuQiBettingListEmptyState(
+                                                                      isInitialDataLoading:
+                                                                          controller.state.isInitialDataLoading,
+                                                                    ),
+                                                                  ),
+                                                                  if (_isComputer) _buildComputerBetInputRow(),
+                                                                ],
                                                               )
                                                             : Stack(
                                                                 fit: StackFit.expand,
@@ -414,9 +427,15 @@ class JiShuQiView extends GetView<JiShuQiController> {
                                                                       ),
                                                                       reverse: false,
                                                                       controller: controller.scrollController,
-                                                                      itemCount: controller.state.betRecordList.length,
-                                                                      itemBuilder: (BuildContext context, int index) =>
-                                                                          _buildItem(index),
+                                                                      itemCount: controller.state.betRecordList.length +
+                                                                          (_isComputer ? 1 : 0),
+                                                                      itemBuilder: (BuildContext context, int index) {
+                                                                        if (_isComputer &&
+                                                                            index == controller.state.betRecordList.length) {
+                                                                          return _buildComputerBetInputRow();
+                                                                        }
+                                                                        return _buildItem(index);
+                                                                      },
                                                                     ),
                                                                   ),
                                                                   if (controller.isLoadingBettingHistory)
@@ -465,7 +484,9 @@ class JiShuQiView extends GetView<JiShuQiController> {
                                           ),
                                         ),
                                       ),
-                                      // 输入栏：仅此处随键盘上移，统计区不参与整体上移
+                                      // 输入栏：仅此处随键盘上移，统计区不参与整体上移。
+                                      // 电脑端改到列表最后一行，见 _buildComputerBetInputRow。
+                                      if (!_isComputer)
                                       Padding(
                                         padding: EdgeInsets.only(bottom: keyboardInset),
                                         child: SafeArea(
@@ -647,7 +668,7 @@ class JiShuQiView extends GetView<JiShuQiController> {
                                   // 右下角悬浮钮：在底部↑去眼睛，不在底部↓回最底
                                   Positioned(
                                     right: -0,
-                                    bottom: JiShuQiState.jumpToEyeFabBottom + keyboardInset,
+                                    bottom: (_isComputer ? 16.0 : JiShuQiState.jumpToEyeFabBottom) + keyboardInset,
                                     child: GestureDetector(
                                       onTap: controller.onBettingListJumpFabTap,
                                       child: Container(
@@ -756,6 +777,134 @@ class JiShuQiView extends GetView<JiShuQiController> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// 电脑端列表行内清空/恢复图标的外径（手机端仍为 32）
+  static const double _desktopBetInputIconSize = 22;
+
+  /// 电脑端：清空、恢复和下注输入作为列表最后一行，输入框落在下注金额列。
+  Widget _buildComputerBetInputRow() {
+    return Padding(
+      // 与列表底部保留间距，避免输入行紧贴窗口最底部
+      padding: const EdgeInsets.only(bottom: 14),
+      child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => controller.focusNode.requestFocus(),
+      child: Container(
+      key: const ValueKey('ji_shu_qi_desktop_bet_input_row'),
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      height: JiShuQiState.bettingTableRowHeight,
+      color: controller.state.currentListViewColor,
+      child: Row(
+        children: [
+          SizedBox(width: controller.state.isSeqVisible ? JiShuQiState.seqColMaxWidth : 10),
+          const Expanded(flex: 1, child: SizedBox.shrink()),
+          const SizedBox(width: 5),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: controller.clearBettingInputKeepKeyboard,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 2, right: 2),
+                        child: _ThinCircledBetInputIcon(
+                          kind: _ThinCircledBetInputIconKind.clear,
+                          color: controller.state.currentTextColor,
+                          size: _desktopBetInputIconSize,
+                        ),
+                      ),
+                    ),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: controller.restoreBettingInputKeepKeyboard,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 2, right: 2),
+                        child: _ThinCircledBetInputIcon(
+                          kind: _ThinCircledBetInputIconKind.restore,
+                          color: controller.state.currentTextColor,
+                          size: _desktopBetInputIconSize,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: JiShuQiState.betColWidth,
+            child: ListenableBuilder(
+              listenable: controller.focusNode,
+              builder: (context, _) {
+                final borderColor = controller.focusNode.hasFocus
+                    ? controller.state.currentRestartRowBorderColor
+                    : (controller.state.isDarkMode ? Colors.white24 : Colors.grey);
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(width: 1, color: borderColor)),
+                  ),
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      textSelectionTheme: TextSelectionThemeData(
+                        selectionColor: controller.state.isDarkMode
+                            ? Colors.white.withValues(alpha: 0.4)
+                            : Colors.blue.withValues(alpha: 0.3),
+                        selectionHandleColor: controller.state.isDarkMode ? Colors.white : Colors.blue,
+                      ),
+                    ),
+                    child: TextField(
+                      key: const ValueKey('ji_shu_qi_bet_input'),
+                      focusNode: controller.focusNode,
+                      autofocus: false,
+                      controller: controller.textEditingController,
+                      textAlign: TextAlign.right,
+                      textAlignVertical: TextAlignVertical.center,
+                      onTapOutside: (_) => controller.onInputTapOutside(),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      textInputAction: TextInputAction.done,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      ],
+                      cursorColor: controller.state.isDarkMode ? Colors.white : Colors.blue,
+                      cursorHeight: 14,
+                      // 与列表里的数字共用 DefaultTextStyle 的字间距和行高，避免 TextField 用 bodyLarge 的样式导致变小
+                      style: DefaultTextStyle.of(context).style.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w400,
+                            color: controller.state.currentTextColor,
+                          ),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        // 底部留出空间，避免文字的下沿压到下划线
+                        contentPadding: EdgeInsets.only(bottom: 4),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: JiShuQiState.sflColWidth),
+          if (controller.state.isSnapshotVisible)
+            const Expanded(flex: 1, child: SizedBox.shrink())
+          else
+            const SizedBox(width: 40),
+        ],
+      ),
+      ),
       ),
     );
   }
@@ -1811,12 +1960,15 @@ class _ThinCircledBetInputIcon extends StatelessWidget {
   const _ThinCircledBetInputIcon({
     required this.kind,
     required this.color,
+    this.size = 32,
   });
 
   final _ThinCircledBetInputIconKind kind;
   final Color color;
 
-  static const double size = 32;
+  /// 外径，默认 32；电脑端列表行内使用更小的尺寸
+  final double size;
+
   static const double strokeWidth = 1.5;
 
   @override
