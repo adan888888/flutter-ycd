@@ -429,6 +429,13 @@ class JiShuQiView extends GetView<JiShuQiController> {
                                                                       controller: controller.scrollController,
                                                                       itemCount: controller.state.betRecordList.length +
                                                                           (_isComputer ? 1 : 0),
+                                                                      findChildIndexCallback: (Key key) {
+                                                                        if (_isComputer &&
+                                                                            key == _desktopBetInputRowKey) {
+                                                                          return controller.state.betRecordList.length;
+                                                                        }
+                                                                        return null;
+                                                                      },
                                                                       itemBuilder: (BuildContext context, int index) {
                                                                         if (_isComputer &&
                                                                             index == controller.state.betRecordList.length) {
@@ -784,9 +791,17 @@ class JiShuQiView extends GetView<JiShuQiController> {
   /// 电脑端列表行内清空/恢复图标的外径（手机端仍为 32）
   static const double _desktopBetInputIconSize = 22;
 
+  /// 使用独立 PageStorageKey：
+  /// 1. 配合 ListView.builder 的 findChildIndexCallback，新增/删除记录时直接复用输入行元素，不重建 TextField；
+  /// 2. 与外层 ListView 的 PageStorageKey('ji_shu_qi_betting_list') 隔离，避免 TextField 内部横向 Scrollable
+  ///    误把 ListView 的纵向滚动偏移当成自己的横向初始偏移，导致数字消失再从左边滑出。
+  static const PageStorageKey<String> _desktopBetInputRowKey =
+      PageStorageKey<String>('ji_shu_qi_desktop_bet_input_row');
+
   /// 电脑端：清空、恢复和下注输入作为列表最后一行，输入框落在下注金额列。
   Widget _buildComputerBetInputRow() {
     return Padding(
+      key: _desktopBetInputRowKey,
       // 与列表底部保留间距，避免输入行紧贴窗口最底部
       padding: const EdgeInsets.only(bottom: 14),
       child: GestureDetector(
@@ -1012,24 +1027,27 @@ class JiShuQiView extends GetView<JiShuQiController> {
                       child: !controller.state.isSeqVisible &&
                               controller.state.betRecordList[index].id != null &&
                               controller.state.betRecordList[index].id == controller.state.currentTempIndex
-                          ? Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.max,
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Icon(
                                   Icons.visibility,
                                   size: 13,
                                   color: controller.state.isDarkMode ? Colors.amber.shade200 : Colors.amber.shade800,
                                 ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
-                                  child: _buildShuyingzhiText(
-                                    controller: controller,
-                                    display: shuyingDisplay,
-                                    raw: shuyingRaw,
-                                    fontSize: 12.5,
+                                const SizedBox(width: 3),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerRight,
+                                    child: _buildShuyingzhiText(
+                                      controller: controller,
+                                      display: shuyingDisplay,
+                                      raw: shuyingRaw,
+                                      fontSize: 12.5,
+                                    ),
                                   ),
                                 ),
                               ],

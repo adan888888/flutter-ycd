@@ -1261,6 +1261,7 @@ class JiShuQiController extends GetxController {
           },
           onModel: (m) => JsqOperationRecordModel.fromJson(m));
     } else {
+      final hadInputFocus = focusNode.hasFocus;
       BXPut<JsqBetRecordModel>(Api.createBetRecord,
           isShowLoading: false,
           params: (table as JsqBetRecordModel).toJson()
@@ -1272,8 +1273,20 @@ class JiShuQiController extends GetxController {
               row.seq =
                   state.betRecordList.isEmpty ? 1 : (state.betRecordList.last.seq ?? state.betRecordList.length) + 1;
               state.betRecordList.add(row);
+              // 列表原本已在底部且可滚动时，在 update() 布局前预推进一行高度，
+              // 让本帧直接按新底部绘制，避免首帧以旧偏移绘制把输入行顶出底部、下一帧再跳回造成整表闪动。
+              if (scrollController.hasClients) {
+                final pos = scrollController.position;
+                if (pos.hasContentDimensions &&
+                    pos.maxScrollExtent > 0 &&
+                    pos.pixels >= pos.maxScrollExtent - 1.0) {
+                  pos.correctPixels(pos.maxScrollExtent + JiShuQiState.bettingTableRowHeight);
+                }
+              }
             }
             update(); // 先让 ListView 用新 itemCount 布局，再滚到底才准
+            // 下注前输入框有焦点的，布局完成后把焦点还给输入框
+            if (hadInputFocus) _ensureBettingInputFocused();
             scrollBettingListToBottom();
             _getStatisticalAreasData(JiShuQiState.tempIndexCmdKeep, isShowLoading: false)
                 .whenComplete(BXLoading.dismiss);
