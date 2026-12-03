@@ -1103,7 +1103,6 @@ class JiShuQiController extends GetxController {
       return;
     }
     _randomFeedback();
-    _playRandomSound();
     state.isCanPress = false;
     state.js2 = state.js2 + 1;
     state.totalValue[28] = "${state.js1}/${state.js2}";
@@ -1127,6 +1126,7 @@ class JiShuQiController extends GetxController {
             state.randomValue = state.totalValue[29] = '闲';
           }
         }
+        _playRandomSound();
         _showRandomResultOverlay(state.randomValue);
         state.isCanPress = true;
 
