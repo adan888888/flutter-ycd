@@ -330,11 +330,12 @@ class JiShuQiController extends GetxController {
 
     /************ 如果与上一局不同，向右移动（新列）************************************************/
     else if (state.lastWinner != winner) {
-      state.dragonStartCol = -1;
-      state.dragonParallelRow = -1;
       state.currentRow = 0;
       state.bigRoad[state.currentRow][state.currentCol] = winner;
       debugPrint('🐉️ 与上一局不同，记录在 [${state.currentRow}][${state.currentCol}]');
+      // 新列首格即为最后一次落子，记为长龙锚点，保证下一手同向时有合法的平移基准（否则 dragonParallelRow=-1 会越界）
+      state.dragonParallelRow = 0;
+      state.dragonStartCol = state.currentCol;
       state.currentCol++;
     }
 
@@ -346,10 +347,19 @@ class JiShuQiController extends GetxController {
       // 如果下方有内容，或者已经超过6行，则需要往右平移（长龙处理）
       if ((state.currentRow < JiShuQiState.bigRoadRows && state.bigRoad[state.currentRow][ids].isNotEmpty) ||
           state.currentRow > JiShuQiState.bigRoadRows - 1) {
-        // 长龙处理：向右平移
-        state.dragonStartCol++;
-        state.bigRoad[state.dragonParallelRow][state.dragonStartCol] = winner;
-        debugPrint('🐉️（长龙处理）与上一局相同，记录在 [${state.dragonParallelRow}][${state.dragonStartCol}]');
+        // 长龙处理：向右平移（锚点必须在表内，否则跳过，避免 RangeError）
+        final anchorRow = state.dragonParallelRow;
+        final nextCol = state.dragonStartCol + 1;
+        if (anchorRow >= 0 &&
+            anchorRow < JiShuQiState.bigRoadRows &&
+            state.dragonStartCol >= 0 &&
+            nextCol < JiShuQiState.bigRoadCols) {
+          state.dragonStartCol = nextCol;
+          state.bigRoad[anchorRow][nextCol] = winner;
+          debugPrint('🐉️（长龙处理）与上一局相同，记录在 [$anchorRow][$nextCol]');
+        } else {
+          debugPrint('🐉️ 长龙锚点无效，跳过记录');
+        }
       } else {
         // 没有超过6行，且下方没有内容，正常往下走
         state.bigRoad[state.currentRow][state.currentCol - 1] = winner;
