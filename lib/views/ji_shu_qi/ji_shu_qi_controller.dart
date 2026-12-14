@@ -931,9 +931,9 @@ class JiShuQiController extends GetxController {
   }
 
   double _commissionRate() {
-    if (state.totalValue.length <= 31) return 0.95;
-    final raw = state.totalValue[31].toString();
-    if (raw.isEmpty || raw == '31') return 0.95;
+    if (state.totalValue.length <= 30) return 0.95;
+    final raw = state.totalValue[30].toString();
+    if (raw.isEmpty || raw == '30') return 0.95;
     return double.tryParse(raw) ?? 0.95;
   }
 
@@ -1376,7 +1376,7 @@ class JiShuQiController extends GetxController {
         return (lastJinE) +
             playMoney *
                 double.parse(
-                    state.totalValue[31] == "31" || state.totalValue[31] == "" ? "0.95" : state.totalValue[31]);
+                    state.totalValue[30] == "30" || state.totalValue[30] == "" ? "0.95" : state.totalValue[30]);
       case 3:
       case 4:
         return (lastJinE) - playMoney;
@@ -1391,7 +1391,7 @@ class JiShuQiController extends GetxController {
         return bet;
       case 2:
         final odds = double.tryParse(
-                state.totalValue[31] == "31" || state.totalValue[31] == "" ? "0.95" : state.totalValue[31]) ??
+                state.totalValue[30] == "30" || state.totalValue[30] == "" ? "0.95" : state.totalValue[30]) ??
             0.95;
         return bet * odds;
       case 3:
@@ -1872,7 +1872,7 @@ class JiShuQiController extends GetxController {
     dismissKeyboard();
     textEditingController.clear();
 
-    final current = state.totalValue.length > 31 ? state.totalValue[31] : '';
+    final current = state.totalValue.length > 30 ? state.totalValue[30] : '';
     final currentOdds = double.tryParse(current);
     Get.dialog<void>(
       ReviewInputDialog(
@@ -1949,7 +1949,7 @@ class JiShuQiController extends GetxController {
           if (isSuccess) {
             BXLoading.showToast(message);
             debugPrint("赔率值是=${(results[0]["odds"])}");
-            state.totalValue[31] = (results[0]["odds"]).toString();
+            state.totalValue[30] = (results[0]["odds"]).toString();
             _getStatisticalAreasData(JiShuQiState.tempIndexCmdKeep); //和recordButton里面传一样的参数，确保不会破坏局部平衡
           }
         },

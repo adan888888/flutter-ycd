@@ -1124,7 +1124,7 @@ class JiShuQiView extends GetView<JiShuQiController> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerRight,
                       child: Text(
-                        "${controller.state.betRecordList[index].xiazhujine}",
+                        controller.state.formatBetAmount(controller.state.betRecordList[index].xiazhujine),
                         maxLines: 1,
                         textAlign: TextAlign.right,
                         style: TextStyle(
@@ -1292,7 +1292,7 @@ class JiShuQiView extends GetView<JiShuQiController> {
                           ? controller.showBenJinEditDialog
                           : valueIndex == 28
                               ? controller.showPositionEditDialog
-                              : valueIndex == 31
+                              : valueIndex == 30
                                   ? controller.showOddsEditDialog
                                   : valueIndex == 19
                                       ? controller.showExpectedValueEditDialog

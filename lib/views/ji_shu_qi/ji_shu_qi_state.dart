@@ -2,8 +2,8 @@
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:ycd/model/linechart_data_model.dart';
-import 'package:ycd/my_db/jsq_operation_record_model.dart';
 import 'package:ycd/my_db/jsq_bet_record_model.dart';
+import 'package:ycd/my_db/jsq_operation_record_model.dart';
 
 class JiShuQiState {
   static const String tempIndexCmdInit = 'init'; // 页面首次加载：恢复后端已保存的局部平衡锚点
@@ -207,6 +207,18 @@ class JiShuQiState {
     return body;
   }
 
+  /// 下注金额：整数不带小数点，有小数则保留有效小数（46.0 → 46，46.5 → 46.5）。
+  String formatBetAmount(num? value) {
+    if (value == null) return '';
+    final n = value.toDouble();
+    if (n == n.truncateToDouble()) return n.toInt().toString();
+    var s = n.toString();
+    if (s.contains('e') || s.contains('E')) s = n.toStringAsFixed(8);
+    if (!s.contains('.')) return s;
+    s = s.replaceFirst(RegExp(r'0+$'), '');
+    return s.replaceFirst(RegExp(r'\.$'), '');
+  }
+
   // 按钮颜色（P+/B+ 和 P-/B-）
   /// P+ 和 B+ 按钮背景颜色（暗黑模式：深蓝绿色，白色模式：稍深的蓝绿色）
   Color get buttonPositiveBgColor => isDarkMode
@@ -255,9 +267,8 @@ class JiShuQiState {
     {"", "总净胜", "回合净胜", "庄/闲/差"},
     {"", "总盈利", "回合输赢", "期望值"},
     {"", "总平均赢", "回合平均赢", "总体：打庄时最小需要的值"},
-    {"预测下一次的总体平均赢", "总体胜率回归时‘还需’", "回合胜率回归时‘还需’", "回合：打庄时最小需要的值"},
-    {"下注的次数/随机次数", "显示随机庄闲", "....", "赔率"},
-    // {"下注的次数/随机次数", "显示随机庄闲", "减10%/减30%/减50%", "赔率"},
+    {"预测下一次的总体平均赢", "总体胜率回归时‘还须’", "回合胜率回归时‘还须’", "回合：打庄时最小需要的值"},
+    {"下注的次数/随机次数", "显示随机庄闲", "赔率", "减10,30,50%"},
   ];
 
   var isRefreshing = false;
